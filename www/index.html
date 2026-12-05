@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aerofly ATC & Kabin Asistanı</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#14202e;--mu:#5d6b7a;--ac:#1f6feb;--bd:#d8dee6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--card:#18212c;--tx:#e6edf5;--mu:#93a1b1;--ac:#4c8dff;--bd:#2a3644}}
+:root[data-theme="dark"]{--bg:#0e141b;--card:#18212c;--tx:#e6edf5;--mu:#93a1b1;--ac:#4c8dff;--bd:#2a3644}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:760px;margin-inline:auto}
+h1{font-size:19px;margin:4px 0 12px}h2{font-size:14px;margin:0 0 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+label{font-size:12px;color:var(--mu);display:block}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px}
+button{padding:10px 8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:active{opacity:.7}
+#log{min-height:110px;max-height:260px;overflow:auto;font-size:14px}
+.m{padding:6px 0;border-bottom:1px solid var(--bd)}.m b{color:var(--ac)}
+</style>
+</head>
+<body>
+<h1>✈ ATC & Kabin Asistanı</h1>
+
+<div class="c"><h2>Uçuş bilgisi</h2><div class="g">
+<div><label>Kaptan adı</label><input id="cap" value="Cüneyt Arif Can Arıkcan"></div>
+<div><label>2. Kaptan (yardımcı pilot) adı</label><input id="fo" placeholder="adını yaz"></div>
+<div><label>Çağrı adı</label><input id="cs" value="Turkish 123"></div>
+<div><label>Kalkış havalimanı</label><input id="dep" value="Istanbul"></div>
+<div><label>Varış havalimanı</label><input id="arr" value="Ankara"></div>
+<div><label>Kalkış pisti</label><input id="rwy" value="35L"></div>
+<div><label>İniş pisti</label><input id="arwy" value="03"></div>
+<div><label>Rüzgar yönü (°)</label><input id="wd" type="number" value="270"></div>
+<div><label>Rüzgar hızı (kt)</label><input id="ws" type="number" value="8"></div>
+<div><label>QNH (hPa)</label><input id="q" type="number" placeholder="otomatik"></div>
+<div><label>Kalkış/Departure frekansı</label><input id="fd" value="119.1"></div>
+<div><label>Yer/Ground frekansı</label><input id="fg" value="121.7"></div>
+<div><label>Otomatik: aşama arası (sn)</label><input id="wt" type="number" value="30"></div>
+<div><label>ATC dili</label><select id="la"><option value="en">English</option><option value="tr">Türkçe</option></select></div>
+<div><label>Kabin dili</label><select id="lc"><option value="tr">Türkçe</option><option value="en">English</option><option value="both">Türkçe + English</option></select></div>
+</div></div>
+
+<div class="c"><h2>Sesler</h2><div class="g">
+<div><label>ATC sesi</label><select id="vA"></select></div>
+<div><label>Kaptan sesi</label><select id="vK"></select></div>
+<div><label>Kabin ekibi sesi</label><select id="vC"></select></div>
+<div><label>2. Kaptan sesi</label><select id="vF"></select></div>
+</div>
+<p style="font-size:12px;color:var(--mu);margin:8px 0 0">Sesler cihazının ses motorundan gelir. En iyi sonuç için: Ayarlar › Metinden konuşmaya › Google motoru › Türkçe ve İngilizce yüksek kaliteli ses verisini indir, sonra yukarıdan "Google" veya ağ (network) seslerini seç.<br><button id="tv" style="margin-top:6px">🔊 Sesleri dene</button></p></div>
+
+<div class="c"><h2>Gerçekçi bulut sesi (ElevenLabs)</h2><div class="g">
+<div><label>API anahtarı</label><input id="key" type="password" placeholder="xi-api-key"></div>
+<div style="align-self:end"><button class="p" id="lv">Sesleri yükle</button></div>
+<div><label>ATC sesi</label><select id="cA"></select></div>
+<div><label>Kaptan sesi</label><select id="cK"></select></div>
+<div><label>2. Kaptan sesi</label><select id="cF"></select></div>
+<div><label>Kabin ekibi sesi</label><select id="cC"></select></div>
+<div style="align-self:end"><label><input type="checkbox" id="use" style="width:auto" checked> Bulut sesini kullan</label></div>
+</div><p style="font-size:12px;color:var(--mu);margin:8px 0 0">Anahtar yalnızca bu cihazda saklanır. Üretilen sesler önbelleğe alınır, aynı cümle ikinci kez kredi harcamaz. Anahtar yoksa veya hata olursa cihaz sesi devreye girer.</p></div>
+
+<div class="c"><h2>ATC – uçuş aşaması</h2><div class="g" id="ph"></div>
+<div style="margin-top:8px" class="g"><button class="p" id="nx">Sonraki aşama ▶</button><button id="au">⏱ Otomatik uçuş</button><button id="mic">🎤 Konuş (ATC'ye çağrı)</button></div></div>
+
+<div class="c"><h2>Kabin anonsları</h2><div class="g" id="cb"></div></div>
+
+<div class="c"><h2>Kokpit çağrıları</h2><div class="g" id="ck"></div></div>
+<div class="c"><h2>Telsiz kaydı</h2><div id="log"></div><button id="st" style="margin-top:8px">Sesi durdur</button></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var sq=String(1000+Math.floor(Math.random()*6999)),qnh=1008+Math.floor(Math.random()*16),stand=10+Math.floor(Math.random()*40);
+function X(){return{cs:$('cs').value,dep:$('dep').value,arr:$('arr').value,rwy:$('rwy').value,arwy:$('arwy').value,wd:$('wd').value||270,ws:$('ws').value||8,fd:$('fd').value||'119.1',fg:$('fg').value||'121.7',cap:$('cap').value||'Kaptan',fo:$('fo').value}}
+var PH=[
+{k:'clr',n:'Kalkış izni',
+ en:function(x){return[x.cs+', '+x.dep+' Delivery, cleared to '+x.arr+' via flight planned route, runway '+x.rwy+', climb 5000 feet, squawk '+sq+'.',x.cs+', cleared to '+x.arr+', runway '+x.rwy+', 5000 feet, squawk '+sq+'.']},
+ tr:function(x){return[x.cs+', '+x.dep+' Delivery, uçuş planı rotasıyla '+x.arr+' için izin verildi, pist '+x.rwy+', 5000 feete tırman, transponder '+sq+'.',x.cs+', izin alındı, pist '+x.rwy+', 5000 fit, transponder '+sq+'.']}},
+{k:'push',n:'Geri itme',
+ en:function(x){return[x.cs+', '+x.dep+' Ground, pushback approved, report ready to taxi.',x.cs+', pushback approved, will report ready to taxi.']},
+ tr:function(x){return[x.cs+', '+x.dep+' Yer, geri itme onaylandı, taksiye hazır olunca bildirin.',x.cs+', geri itme onaylandı, hazır olunca bildireceğiz.']}},
+{k:'taxi',n:'Taksi',
+ en:function(x){return[x.cs+', taxi to holding point runway '+x.rwy+' via taxiway Alpha, hold short of the runway.',x.cs+', taxi to holding point runway '+x.rwy+' via Alpha, will hold short.']},
+ tr:function(x){return[x.cs+', Alpha taksi yolundan pist '+x.rwy+' bekleme noktasına taksi yapın, pist öncesinde bekleyin.',x.cs+', Alpha üzerinden pist '+x.rwy+' bekleme noktasına, pist öncesinde bekleyeceğiz.']}},
+{k:'to',n:'Kalkış',
+ en:function(x){return[x.cs+', '+x.dep+' Tower, wind 270 degrees 8 knots, runway '+x.rwy+', cleared for takeoff.',x.cs+', runway '+x.rwy+', cleared for takeoff.']},
+ tr:function(x){return[x.cs+', '+x.dep+' Kule, rüzgar 270 derece 8 knot, pist '+x.rwy+', kalkış izni verildi.',x.cs+', pist '+x.rwy+', kalkış izni alındı.']}},
+{k:'clb',n:'Tırmanış',
+ en:function(x){return[x.cs+', radar contact, contact '+x.dep+' Departure on 119.1, climb flight level 350.',x.cs+', flight level 350, 119.1, good day.']},
+ tr:function(x){return[x.cs+', radar teması var, '+x.dep+' Kalkış 119.1, uçuş seviyesi 350\'ye tırman.',x.cs+', uçuş seviyesi 350, 119.1, iyi günler.']}},
+{k:'crz',n:'Seyir',
+ en:function(x){return[x.cs+', maintain flight level 350, proceed direct to '+x.arr+'.',x.cs+', maintaining flight level 350, direct '+x.arr+'.']},
+ tr:function(x){return[x.cs+', uçuş seviyesi 350\'yi koruyun, doğrudan '+x.arr+'.',x.cs+', uçuş seviyesi 350, doğrudan '+x.arr+'.']}},
+{k:'dsc',n:'Alçalış',
+ en:function(x){return[x.cs+', descend flight level 100, QNH '+qnh+'.',x.cs+', descending flight level 100, QNH '+qnh+'.']},
+ tr:function(x){return[x.cs+', uçuş seviyesi 100\'e alçalın, QNH '+qnh+'.',x.cs+', uçuş seviyesi 100\'e alçalıyoruz, QNH '+qnh+'.']}},
+{k:'app',n:'Yaklaşma',
+ en:function(x){return[x.cs+', '+x.arr+' Approach, turn left heading 090, vectors ILS runway '+x.arwy+', cleared ILS approach.',x.cs+', heading 090, cleared ILS runway '+x.arwy+'.']},
+ tr:function(x){return[x.cs+', '+x.arr+' Yaklaşma, sola 090 yönüne dönün, pist '+x.arwy+' ILS yaklaşması için izin verildi.',x.cs+', yön 090, pist '+x.arwy+' ILS izni alındı.']}},
+{k:'ldg',n:'İniş',
+ en:function(x){return[x.cs+', '+x.arr+' Tower, wind 240 degrees 6 knots, runway '+x.arwy+', cleared to land.',x.cs+', runway '+x.arwy+', cleared to land.']},
+ tr:function(x){return[x.cs+', '+x.arr+' Kule, rüzgar 240 derece 6 knot, pist '+x.arwy+', iniş izni verildi.',x.cs+', pist '+x.arwy+', iniş izni alındı.']}},
+{k:'vac',n:'Pistten çıkış',
+ en:function(x){return[x.cs+', vacate right, contact Ground 121.7.',x.cs+', vacating right, 121.7.']},
+ tr:function(x){return[x.cs+', sağdan pisti boşaltın, Yer 121.7.',x.cs+', sağdan çıkıyoruz, 121.7.']}},
+{k:'prk',n:'Park',
+ en:function(x){return[x.cs+', taxi to stand '+stand+', welcome to '+x.arr+'.',x.cs+', taxi to stand '+stand+', thank you.']},
+ tr:function(x){return[x.cs+', '+stand+' numaralı park pozisyonuna taksi yapın, '+x.arr+'\'ya hoş geldiniz.',x.cs+', '+stand+' numaralı pozisyon, teşekkürler.']}}
+];
+var CB=[
+{n:'Kaptan: Karşılama',r:'K',tr:function(x){return'Sayın yolcularımız, ben kaptan pilotunuz '+x.cap+'. '+(x.fo?'Yardımcı pilotumuz '+x.fo+' ile birlikte sizlere hizmet vereceğiz. ':'')+x.dep+' çıkışlı, '+x.arr+' varışlı '+x.cs+' seferimize hoş geldiniz. Uçuş süremiz yaklaşık bir saattir. Keyifli bir yolculuk dilerim.'},en:function(x){return'Ladies and gentlemen, this is your captain, '+x.cap+', speaking'+(x.fo?', together with first officer '+x.fo:'')+'. Welcome aboard flight '+x.cs+' from '+x.dep+' to '+x.arr+'. Our flight time will be about one hour. Sit back and enjoy the flight.'}},
+{n:'Ekip: Emniyet kemeri',r:'C',tr:function(){return'Sayın yolcularımız, uçağımız kalkışa hazırlanmaktadır. Lütfen emniyet kemerlerinizi bağlayın, koltuk sırtlarınızı dik konuma getirin ve cep telefonlarınızı uçak moduna alın.'},en:function(){return'Ladies and gentlemen, we are preparing for departure. Please fasten your seat belts, return your seat backs to the upright position, and switch your phones to flight mode.'}},
+{n:'Ekip: Güvenlik demosu',r:'C',tr:function(){return'Şimdi güvenlik talimatlarını izlemenizi rica ederiz. Acil çıkışlar kabinin ön, orta ve arka bölümündedir. Oksijen maskesi düştüğünde önce kendi maskenizi takın.'},en:function(){return'We kindly ask for your attention to the safety demonstration. Emergency exits are at the front, middle and rear of the cabin. If the oxygen mask drops, put on your own mask first.'}},
+{n:'Ekip: Kalkışa hazır',r:'C',tr:function(){return'Kabin ekibi, kalkış için yerlerinize.'},en:function(){return'Cabin crew, take your seats for takeoff.'}},
+{n:'Kaptan: Seyir',r:'K',tr:function(){return'Sayın yolcularımız, 35 bin fit seyir irtifamıza ulaştık. Hava durumu uçuşumuz boyunca uygun görünüyor. Emniyet kemeri işareti söndü, ancak oturduğunuzda kemerinizi takılı tutmanızı öneririz.'},en:function(){return'Ladies and gentlemen, we have reached our cruising altitude of 35,000 feet. The weather looks good for the whole flight. The seat belt sign is off, but we recommend keeping your belt fastened while seated.'}},
+{n:'Ekip: İkram servisi',r:'C',tr:function(){return'Sayın yolcularımız, ikram servisimiz başlamak üzeredir. Kabin ekibimiz size yardımcı olacaktır.'},en:function(){return'Ladies and gentlemen, our cabin service will begin shortly. Our crew will be happy to assist you.'}},
+{n:'Kaptan: Alçalış',r:'K',tr:function(x){return'Sayın yolcularımız, '+x.arr+' havalimanına alçalışa başlıyoruz. Yerel saat ve hava durumu için kabin ekibimiz bilgi verecektir.'},en:function(x){return'Ladies and gentlemen, we are beginning our descent into '+x.arr+'. Our crew will update you on the local time and weather.'}},
+{n:'Ekip: İniş hazırlığı',r:'C',tr:function(){return'Kabin ekibi, iniş için kabini hazırlayın. Sayın yolcularımız, emniyet kemerlerinizi bağlayın, masalarınızı kapatın ve koltuklarınızı dik konuma getirin.'},en:function(){return'Cabin crew, prepare the cabin for landing. Ladies and gentlemen, please fasten your seat belts, stow your tables and return your seats to the upright position.'}},
+{n:'Kaptan: İniş sonrası',r:'K',tr:function(x){return'Sayın yolcularımız, '+x.arr+' havalimanına indik. Uçak tamamen durana ve emniyet kemeri işareti sönene kadar lütfen yerinizden kalkmayın. Bizi tercih ettiğiniz için teşekkür ederiz.'},en:function(x){return'Ladies and gentlemen, welcome to '+x.arr+'. Please remain seated until the aircraft has stopped and the seat belt sign is off. Thank you for flying with us.'}},
+{n:'2. Kaptan: Anons',r:'F',tr:function(x){return'Sayın yolcularımız, ben yardımcı pilotunuz'+(x.fo?' '+x.fo:'')+'. Kaptanımız '+x.cap+' ile birlikte uçuşumuz boyunca yanınızdayız.'},en:function(x){return'Ladies and gentlemen, this is your first officer'+(x.fo?', '+x.fo:'')+'. Together with Captain '+x.cap+', we will take care of you throughout the flight.'}},
+{n:'Kaptan: Türbülans',r:'K',tr:function(){return'Sayın yolcularımız, türbülans bölgesine giriyoruz. Lütfen yerlerinize oturun ve emniyet kemerlerinizi bağlayın. Kabin ekibi, yerlerinize.'},en:function(){return'Ladies and gentlemen, we are entering an area of turbulence. Please return to your seats and fasten your seat belts. Cabin crew, take your seats.'}},
+{n:'Ekip: Kapılar',r:'C',tr:function(){return'Kabin ekibi, kapıları manuele alın ve çapraz kontrol yapın.'},en:function(){return'Cabin crew, doors to manual and cross-check.'}}
+];
+var vs=[],i0=0,log=$('log');
+function addLog(w,t){var d=document.createElement('div');d.className='m';d.innerHTML='<b></b> <span></span>';d.firstChild.textContent=w+': ';d.lastChild.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function fill(){vs=speechSynthesis.getVoices();['vA','vK','vC','vF'].forEach(function(id){var s=$(id),cur=s.value;s.innerHTML='<option value="">Otomatik</option>';vs.forEach(function(v,i){var o=document.createElement('option');o.value=i;o.textContent=v.name+' ('+v.lang+')';s.appendChild(o)});s.value=cur})}
+if('speechSynthesis' in window){fill();speechSynthesis.onvoiceschanged=fill}
+var AC;function sq(){return new Promise(function(r){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();var n=AC.sampleRate*0.18,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='bandpass';f.frequency.value=1800;g.gain.value=.25;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();setTimeout(r,220)}catch(e){r()}})}
+function spell(t,l){var N=l==='tr'?['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz']:['zero','one','two','three','four','five','six','seven','eight','niner'];return t.replace(/(\d)\.(\d)/g,'$1 '+(l==='tr'?'nokta':'decimal')+' $2').replace(/(\d)L\b/g,'$1 '+(l==='tr'?'sol':'left')).replace(/(\d)R\b/g,'$1 '+(l==='tr'?'sağ':'right')).replace(/\d+/g,function(m,o,s){if(/^\s*(feet|fit)/.test(s.slice(o+m.length)))return m;return m.split('').map(function(d){return N[d]}).join(' ')})}
+function sc(v){var n=v.name.toLowerCase(),s=0;if(/neural|natural|online|premium|enhanced|wavenet/.test(n))s+=5;if(/google/.test(n))s+=3;if(/microsoft|samsung|apple/.test(n))s+=2;if(!v.localService)s+=2;if(/^en[-_](us|gb)/i.test(v.lang))s+=2;return s}
+function pick(role,lang){var s=$({A:'vA',K:'vK',F:'vF'}[role]||'vC').value;if(s!=='')return vs[+s];var p=lang==='tr'?'tr':'en',c=vs.filter(function(v){return v.lang.toLowerCase().indexOf(p)===0}).sort(function(a,b){return sc(b)-sc(a)});if(!c.length)return null;var k={F:1,C:2}[role]||0;return c[Math.min(k,c.length-1)]}
+function sayLocal(t,lang,role){return new Promise(function(res){var u=new SpeechSynthesisUtterance(t);u.lang=lang==='tr'?'tr-TR':'en-US';var v=pick(role,lang);if(v){u.voice=v;u.lang=v.lang}
+u.pitch=role==='A'?1:role==='K'?0.8:role==='F'?0.92:1.15;u.rate=role==='A'?1.0:role==='K'?0.92:0.97;u.onend=res;u.onerror=res;speechSynthesis.speak(u)})}
+
+var radio=false,CUR=null,CAC;
+(function(){var c=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=function(){c();try{if(CUR)CUR.stop()}catch(e){}}})();
+var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open('tts',1);r.onupgradeneeded=function(){r.result.createObjectStore('a')};r.onsuccess=function(){res(r.result)};r.onerror=rej})}
+function dget(k){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('a').objectStore('a').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res()}})}).catch(function(){})}
+function dset(k,v){return idb().then(function(d){d.transaction('a','readwrite').objectStore('a').put(v,k)}).catch(function(){})}
+function playBuf(ab,rd){return new Promise(function(res){CAC=CAC||new(window.AudioContext||window.webkitAudioContext)();CAC.resume();CAC.decodeAudioData(ab.slice(0),function(b){var s=CAC.createBufferSource();s.buffer=b;if(rd){var h=CAC.createBiquadFilter(),l=CAC.createBiquadFilter(),w=CAC.createWaveShaper(),g=CAC.createGain(),k=new Float32Array(256);for(var i=0;i<256;i++){k[i]=Math.tanh(3*(i/128-1))}w.curve=k;h.type='highpass';h.frequency.value=350;l.type='lowpass';l.frequency.value=3000;g.gain.value=.8;s.connect(h);h.connect(l);l.connect(w);w.connect(g);g.connect(CAC.destination);var nb=CAC.createBuffer(1,Math.floor(CAC.sampleRate*b.duration),CAC.sampleRate),d=nb.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*.03;var ns=CAC.createBufferSource();ns.buffer=nb;ns.connect(CAC.destination);ns.start()}else s.connect(CAC.destination);s.onended=res;CUR=s;s.start()},function(){res()})})}
+async function say(t,lang,role){var key=$('key').value.trim(),vid=$('c'+role).value;if(!$('use').checked||!key||!vid)return sayLocal(t,lang,role);try{var ck=vid+'|'+t,ab=await dget(ck);if(!ab){var r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+vid+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text:t,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8}})});if(!r.ok)throw new Error(r.status);ab=await r.arrayBuffer();dset(ck,ab)}return playBuf(ab,radio)}catch(e){addLog('Sistem','Bulut ses hatası ('+e.message+'), cihaz sesi kullanılıyor.');return sayLocal(t,lang,role)}}
+$('key').value=LS('xik')||'';$('key').onchange=function(){LS('xik',this.value.trim())};
+['cA','cK','cF','cC'].forEach(function(id){$(id).onchange=function(){LS('xv'+id,this.value)}});
+$('lv').onclick=async function(){try{var r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':$('key').value.trim()}});if(!r.ok)throw new Error(r.status);var j=await r.json();['cA','cK','cF','cC'].forEach(function(id,n){var s=$(id);s.innerHTML='';j.voices.forEach(function(v){var o=document.createElement('option');o.value=v.voice_id;o.textContent=v.name;s.appendChild(o)});s.value=LS('xv'+id)||s.options[n%s.options.length].value});addLog('Sistem',j.voices.length+' ses yüklendi.')}catch(e){addLog('Sistem','Ses listesi alınamadı: '+e.message+' (anahtarı ve interneti kontrol et)')}};
+function ding(){try{var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.8);o.start();o.stop(a.currentTime+.8)}catch(e){}}
+async function atc(i){var l=$('la').value,x=X();if($('q').value)qnh=$('q').value;var m=PH[i][l](x).map(function(s){return s.replace(/(270|240) (degrees|derece) (6|8) (knots|knot)/,x.wd+' $2 '+x.ws+' $4').replace(/119\.1/g,x.fd).replace(/121\.7/g,x.fg)});i0=i;radio=true;speechSynthesis.cancel();addLog('ATC',m[0]);await sq();await say(spell(m[0],l),l,'A');await sq();addLog('Pilot',m[1]);await sq();await say(spell(m[1],l),l,'K');await sq()}
+async function cabin(i){var c=CB[i],x=X(),lc=$('lc').value,ls=lc==='both'?['tr','en']:[lc];radio=false;speechSynthesis.cancel();ding();for(var j=0;j<ls.length;j++){var t=c[ls[j]](x);addLog(c.r==='K'?'Kaptan':c.r==='F'?'2. Kaptan':'Kabin ekibi',t);await say(t,ls[j],c.r)}}
+PH.forEach(function(p,i){var b=document.createElement('button');b.textContent=p.n;b.onclick=function(){atc(i)};$('ph').appendChild(b)});
+CB.forEach(function(c,i){var b=document.createElement('button');b.textContent=c.n;b.onclick=function(){cabin(i)};$('cb').appendChild(b)});
+$('nx').onclick=function(){atc(Math.min(i0+(log.children.length?1:0),PH.length-1))};
+$('st').onclick=function(){auto=false;speechSynthesis.cancel()};
+var auto=false,CM={1:[0,9,1,2],3:[3],5:[4,5],6:[6],7:[7],9:[8],10:[11]};
+$('au').onclick=async function(){var b=this;auto=!auto;b.textContent=auto?'⏹ Otomatiği durdur':'⏱ Otomatik uçuş';var i=0;while(auto&&i<PH.length){await atc(i);var c=CM[i]||[];for(var j=0;j<c.length&&auto;j++)await cabin(c[j]);if(!auto)break;await new Promise(function(r){setTimeout(r,(+$('wt').value||30)*1000)});i++}auto=false;b.textContent='⏱ Otomatik uçuş'};
+var CK=[['100 knot','100 knots','Yüz knot','Checked','Kontrol edildi'],['V1','V one','V bir','',''],['Rotate','Rotate','Rotate','',''],['Pozitif tırmanış','Positive rate','Pozitif tırmanış','Gear up','Takım yukarı'],['Minimuma yaklaşma','Approaching minimums','Minimuma yaklaşıyoruz','Checking','Kontrol ediyorum'],['Minimum','Minimums','Minimum','Landing','İniyoruz'],['Pist üstü','Spoilers, reverse green','Spoiler açık, ters itki yeşil','','']];
+CK.forEach(function(c){var b=document.createElement('button');b.textContent=c[0];b.onclick=async function(){var l=$('la').value,x=X(),f=l==='tr'?c[2]:c[1],k=l==='tr'?c[4]:c[3];radio=false;speechSynthesis.cancel();addLog(x.fo||'2. Kaptan',f);await say(spell(f,l),l,'F');if(k){addLog('Kaptan',k);await say(spell(k,l),l,'K')}};$('ck').appendChild(b)});
+$('tv').onclick=async function(){speechSynthesis.cancel();await sq();await say(spell('Turkish 123, runway 35L, cleared for takeoff, wind 270 degrees 8 knots.','en'),'en','A');await say('Sayın yolcularımız, uçağımız kalkışa hazırlanmaktadır.','tr','K');await say('Cabin crew, take your seats for takeoff.','en','C')};
+var K=[['clr',/clearance|ifr|izin|plan/i],['push',/push|geri it|itiş/i],['taxi',/taxi|taksi/i],['to',/takeoff|take off|departure|ready for|kalkış/i],['clb',/climb|tırman/i],['crz',/cruise|level|seyir/i],['dsc',/descen|alçal/i],['app',/approach|ils|yaklaş/i],['ldg',/land|iniş|ineb/i],['vac',/vacate|clear|boşalt|çıktık/i],['prk',/park|stand|gate|pozisyon/i]];
+$('mic').onclick=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){addLog('Sistem','Bu tarayıcı ses tanımayı desteklemiyor. Chrome kullan.');return}
+var r=new R();r.lang=$('la').value==='tr'?'tr-TR':'en-US';r.onresult=function(e){var t=e.results[0][0].transcript;addLog('Sen',t);for(var i=0;i<K.length;i++){if(K[i][1].test(t)){atc(PH.findIndex(function(p){return p.k===K[i][0]}));return}}addLog('ATC','Say again? / Tekrar edin.');say($('la').value==='tr'?'Tekrar edin.':'Say again.',$('la').value,'A')};r.onerror=function(e){addLog('Sistem','Mikrofon hatası: '+e.error)};r.start();addLog('Sistem','Dinliyorum...')};
+</script>
+</body>
+</html>
