@@ -22,7 +22,7 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:active{op
 </style>
 </head>
 <body>
-<h1>✈ ATC & Kabin Asistanı</h1>
+<h1>✈ ATC & Kabin Asistanı v2</h1>
 
 <div class="c"><h2>Uçuş bilgisi</h2><div class="g">
 <div><label>Kaptan adı</label><input id="cap" value="Cüneyt Arif Can Arıkcan"></div>
@@ -69,6 +69,8 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:active{op
 <div class="c"><h2>Telsiz kaydı</h2><div id="log"></div><button id="st" style="margin-top:8px">Sesi durdur</button></div>
 
 <script>
+window.onerror=function(m,u,l){document.body.insertAdjacentHTML('afterbegin','<pre style="color:#d33;font-size:12px;white-space:pre-wrap">Hata: '+m+' (satir '+l+')</pre>')};
+if(!window.speechSynthesis){window.speechSynthesis={cancel:function(){},speak:function(u){setTimeout(function(){if(u.onend)u.onend()},0)},getVoices:function(){return[]}};window.SpeechSynthesisUtterance=window.SpeechSynthesisUtterance||function(t){this.text=t}}
 var $=function(i){return document.getElementById(i)};
 var sq=String(1000+Math.floor(Math.random()*6999)),qnh=1008+Math.floor(Math.random()*16),stand=10+Math.floor(Math.random()*40);
 function X(){return{cs:$('cs').value,dep:$('dep').value,arr:$('arr').value,rwy:$('rwy').value,arwy:$('arwy').value,wd:$('wd').value||270,ws:$('ws').value||8,fd:$('fd').value||'119.1',fg:$('fg').value||'121.7',cap:$('cap').value||'Kaptan',fo:$('fo').value}}
@@ -133,7 +135,7 @@ function sayLocal(t,lang,role){return new Promise(function(res){var u=new Speech
 u.pitch=role==='A'?1:role==='K'?0.8:role==='F'?0.92:1.15;u.rate=role==='A'?1.0:role==='K'?0.92:0.97;u.onend=res;u.onerror=res;speechSynthesis.speak(u)})}
 
 var radio=false,CUR=null,CAC;
-(function(){var c=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=function(){c();try{if(CUR)CUR.stop()}catch(e){}}})();
+try{(function(){var c=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=function(){c();try{if(CUR)CUR.stop()}catch(e){}}})();}catch(e){}
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 function idb(){return new Promise(function(res,rej){var r=indexedDB.open('tts',1);r.onupgradeneeded=function(){r.result.createObjectStore('a')};r.onsuccess=function(){res(r.result)};r.onerror=rej})}
 function dget(k){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('a').objectStore('a').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res()}})}).catch(function(){})}
